@@ -190,3 +190,39 @@ impl Rectangle {
     }
 }
 ```
+
+- inside `impl` block `&self` is alias for `self: &Self`.
+- methods must have a parameter named `self` of type `Self`
+- dla metod są opcje trzy:
+  - `self`
+  - `&self`
+  - `&mut self`
+- poza tym nudy
+- associated functions są jak metody ale bez `self` -- takie static
+- aby je wywołać korzystamy z `type::func()`
+- w bolku `impl` `Self` jest aliasem na tym bloku
+- method calls są syntactic sugar na normalne wywołania, tj. poniższe są equivalent:
+
+```rust
+let mut r = Rectangle { };
+let area1 = r.area();
+let area2 = Rectangle::area(&r);
+
+```
+
+- nie ma pointer operacji, a rust sam robi wiele rzeczy:
+
+```rust
+let r = &mut Box::new(Rectangle { 
+    width: 1,
+    height: 2
+});
+let area1 = r.area();
+let area2 = Rectangle::area(&**r);
+```
+
+- Rust will add two dereferences (once for the mutable reference, once for the box) and then one immutable borrow because area expects &Rectangle. Note that this is also a situation where a mutable reference is “downgraded” into a shared reference, like we discussed in Chapter 4.2. Conversely, you would not be allowed to call set_width on a value of type &Rectangle or &Box<Rectangle>.
+- methods and ovnership
+TODO: skipped
+
+## 6. Enums and Pattern Matching
