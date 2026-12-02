@@ -225,4 +225,30 @@ let area2 = Rectangle::area(&**r);
 - methods and ovnership
 TODO: skipped
 
-## 6. Enums and Pattern Matching
+## 6. Enums
+
+## 7. Packages, Crates and Modules
+
+## 8. Common Collections
+
+## 9. Error Handling
+
+## 10. Generic types, traits, and Lifetimes
+
+## 11. Writing Automated Test
+
+## 13. Functional Language Features
+
+## 14. More about Cargo and Crates.oi
+
+## 15. Smart Pointers
+
+## 16. Fearless Concurrency
+
+## 17. Fundamentals of Async
+
+## 18. OOP
+
+## 19. Pattern matching
+
+## 20. Advanced Features
