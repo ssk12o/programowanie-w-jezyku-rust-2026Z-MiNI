@@ -134,7 +134,7 @@ fn build_user(email: String, username: String) -> User {
 }
 ```
 
-- można za to przy tworzeniu nowych obieków rozrkadać (jak pola
+- można za to przy tworzeniu nowych obiektów rozrkadać (jak pola
 nie implementują `Copy` to invalidujemy te pola (o ile to je kradniemy)) stare:
 
 ```rust
@@ -169,8 +169,9 @@ fn main() {
 
 ### An Example Program Using Structs
 
-- in `println!` use `:?` with `Debug` on object to prit format all.
-- there is also an option to use `dbg!(&obj);` which consumes it, but returns it (its expr).
+- in `println!` use `:?` with `Debug` on object to print format all.
+- there is also an option to use `dbg!(&obj);` which consumes it,
+but returns it (it is expression).
 
 ### Methods
 
@@ -222,10 +223,132 @@ let area2 = Rectangle::area(&**r);
 ```
 
 - Rust will add two dereferences (once for the mutable reference, once for the box) and then one immutable borrow because area expects &Rectangle. Note that this is also a situation where a mutable reference is “downgraded” into a shared reference, like we discussed in Chapter 4.2. Conversely, you would not be allowed to call set_width on a value of type &Rectangle or &Box<Rectangle>.
-- methods and ovnership
-TODO: skipped
+- methods and ownership
+<!-- TODO: skipped -->
 
 ## 6. Enums
+
+### Defining an Enum
+
+- W ruscie `enum`y są fajne, bo mogą robić wiele fajnych rzeczy...
+nie mniej są przy tym słabymi enumami xD
+- `Enum` może trzymać w sobie dane:
+
+```rust
+enum IpAddr {
+    V4(String),
+    V6(String),
+}
+let home = IpAddr::V4(String::from("127.0.0.1"));
+let loopback = IpAddr::V6(String::from("::1"));
+
+```
+
+- W tym też te złożone:
+
+```rust
+enum Message {
+    Quit,
+    Move { x: i32, y: i32 },
+    Write(String),
+    ChangeColor(i32, i32, i32),
+}
+```
+
+- enumy są też jak structy pod tym względem że mają metody:
+
+```rust
+impl Message {
+    fn call(&self) {
+        // method body would be defined here
+    }
+}
+let m = Message::Write(String::from("hello"));
+m.call();
+```
+
+- `Option` enum:
+
+```rust
+
+enum Option<T> {
+    None,
+    Some(T),
+}
+```
+
+- warto zerknąć [tutaj](https://doc.rust-lang.org/std/option/enum.Option.html)
+aby dowiedzieć się więcej o `Option`.
+
+### The match Control Flow Construct
+
+- `match` może przechwytywać wartości i z nich korzystać:
+
+```rust
+#[derive(Debug)] // so we can inspect the state in a minute
+enum UsState {
+    Alabama,
+    Alaska,
+    // --snip--
+}
+
+enum Coin {
+    Penny,
+    Nickel,
+    Dime,
+    Quarter(UsState),
+}
+
+fn value_in_cents(coin: Coin) -> u8 {
+    match coin {
+        Coin::Penny => 1,
+        Coin::Nickel => 5,
+        Coin::Dime => 10,
+        Coin::Quarter(state) => {
+            println!("State quarter from {state:?}!");
+            25
+        }
+    }
+}
+```
+
+- `match`es are exhaustive
+
+- można korzystać zbiorczych zbiórek:
+
+```rust
+    let dice_roll = 9;
+    match dice_roll {
+        3 => add_fancy_hat(),
+        other => reroll(),
+        // _ => () -- lub nawet tak, olewając wszystko
+    }
+
+```
+
+- `match` and ownership:
+
+```rust
+match opt {
+    Some(s) => takes ovnership of s
+    Some(_) => dosent take it
+}
+```
+
+Idiomatically:
+
+```rust
+let opt: Option<String> = 
+    Some(String::from("Hello world"));
+
+// opt became &opt
+match &opt {
+    Some(s) => println!("Some: {}", s),
+    None => println!("None!")
+};
+```
+
+### Concise Control Flow with if let and let...else
 
 ## 7. Packages, Crates and Modules
 
