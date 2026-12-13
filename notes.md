@@ -432,17 +432,303 @@ let (tx, rx) = std::sync::mpsc::channel();
     }
 ```
 
+- `for` can be used to restructure structures:
+
+```rust
+  let v = vec!['a', 'b', 'c'];
+
+    for (index, value) in v.iter().enumerate() {
+        println!("{value} is at index {index}");
+    }
+```
+
+- function parameters also can be used:
+
+```rust
+fn print_coordinates(&(x, y): &(i32, i32)) {} 
+```
+
 ### Refutability: Whether a Pattern Might Fail to Match
+
+- patterns can be `refutable` and `irrefutable`
+
+- `irrefutable` are the patterns that will anything, eq: `let x = 5`
+
+- `refutable` are patterns that can fail to match:
+  - `if let Some(x) = a_value`
+  - `if let &[x, ..] = a_slice`
 
 ### Pattern Syntax
 
-## 7. Packages, Crates and Modules
+- shadowing:
+
+```rust
+let x = Some(5);
+    let y = 10;
+
+    match x {
+        Some(50) => println!("Got 50"),
+        Some(y) => println!("Matched, y = {y}"),
+        _ => println!("Default case, x = {x:?}"),
+    }
+
+    println!("at the end: x = {x:?}, y = {y}");
+```
+
+- matching multiple patterns using `|`:
+
+```rust
+    let x = 1;
+
+    match x {
+        1 | 2 => println!("one or two"),
+        3 => println!("three"),
+        _ => println!("anything"),
+    }
+```
+
+- matching ranges with `..=`:
+
+```rust
+    let x = 5;
+
+    match x {
+        1..=5 => println!("one through five"),
+        _ => println!("something else"),
+    }
+```
+
+or:
+
+```rust
+    let x = 'c';
+
+    match x {
+        'a'..='j' => println!("early ASCII letter"),
+        'k'..='z' => println!("late ASCII letter"),
+        _ => println!("something else"),
+    }
+```
+
+- deconstructing `struct`s:
+
+```rust
+struct Point {
+    x: i32,
+    y: i32,
+}
+
+fn main() {
+    let p = Point { x: 0, y: 7 };
+
+    let Point { x: a, y: b } = p;
+}
+```
+
+- to not have to `let Point { x: x, y: y } = p;` we can:
+
+```rust
+struct Point {
+    x: i32,
+    y: i32,
+}
+
+fn main() {
+    let p = Point { x: 0, y: 7 };
+
+    let Point { x, y } = p;
+}
+```
+
+- and we can decontruct with filtering:
+
+```rust
+    let p = Point { x: 0, y: 7 };
+
+    match p {
+        Point { x, y: 0 } => println!("On the x axis at {x}"),
+        Point { x: 0, y } => println!("On the y axis at {y}"),
+        Point { x, y } => {println!("On neither axis: ({x}, {y})");}
+    }
+```
+
+- decontructing `enum`s:
+
+```rust
+enum Message {
+    Quit,
+    Move { x: i32, y: i32 },
+    Write(String),
+    ChangeColor(i32, i32, i32),
+}
+
+match msg {
+    Message::Quit => 
+        println!("The Quit variant has no data to destructure.");
+    Message::Move { x, y } => 
+        println!("Move in the x direction {x} and in the y direction {y}");
+    Message::Write(text) => 
+        println!("Text message: {text}");
+    Message::ChangeColor(r, g, b) => 
+        println!("Change color to red {r}, green {g}, and blue {b}");
+}
+```
+
+- patterns can be nested ex: `enum` in `enum`
+
+```rust
+enum Color {
+    Rgb(i32, i32, i32),
+    Hsv(i32, i32, i32),
+}
+
+enum Message {
+    Quit,
+    Move { x: i32, y: i32 },
+    Write(String),
+    ChangeColor(Color),
+}
+
+fn main() {
+    let msg = Message::ChangeColor(Color::Hsv(0, 160, 255));
+
+    match msg {
+        Message::ChangeColor(Color::Rgb(r, g, b)) => {
+            println!("Change color to red {r}, green {g}, and blue {b}");
+        }
+        Message::ChangeColor(Color::Hsv(h, s, v)) => {
+            println!("Change color to hue {h}, saturation {s}, value {v}");
+        }
+        _ => (),
+    }
+}
+```
+
+- and it can be even quite complicated
+`let ((feet, inches), Point { x, y }) = ((3, 10), Point { x: 3, y: -10 });`
+
+- we can ignore some parameters using `_` and ignore rest using `..`
+  - ```rust fn foo(_: i32, y: i32)```
+
+  - ```rust
+    match (setting_value, new_setting_value) {
+        (Some(_), Some(_)) => {
+            println!("Can't overwrite an existing customized value");
+        }
+        _ => {
+            setting_value = new_setting_value;
+        }
+    }
+    ```
+
+  - ```rust
+
+    struct Point {
+        x: i32,
+        y: i32,
+        z: i32,
+    }
+    let origin = Point { x: 0, y: 0, z: 0 };
+    match origin {
+        Point { x, .. } => println!("x is {x}"),
+    }
+    ```
+
+  - or even
+
+   ```rust
+    let numbers = (2, 4, 8, 16, 32);
+
+    match numbers {
+        (first, .., last) => {}
+   ```
+
+- to silence compiler about unused variable write `_var`:
+
+```rust
+fn main() {
+    let _x = 5; // no error
+    let y = 10; // error if not used
+}
+```
+
+yet it is important to notice difference between
+
+```rust
+    if let Some(_s) = s { //consumes s
+    if let Some(_) = s { //doesn't consume s
+```
+
+- `match guard`s allow adding additional conditions to match:
+
+```rust
+match num {
+    Some(x) if x % 2 == 0 => println!("The number {x} is even"),
+    Some(x) => println!("The number {x} is odd"),
+    None => (),
+}
+```
+
+- `match guard`s can be used to solve shadowing problem:
+
+```rust
+let x = Some(5);
+    let y = 10;
+
+    match x {
+        Some(50) => println!("Got 50"),
+        Some(n) if n == y => println!("Matched, n = {n}"),
+        _ => println!("Default case, x = {x:?}"),
+    }
+
+    println!("at the end: x = {x:?}, y = {y}");
+
+```
+
+- here `match` applies to all the number:
+
+```rust
+match x {
+    4 | 5 | 6 if y => println!("yes"),
+    _ => println!("no"),
+}
+```
+
+- it behaves this way `(4 | 5 | 6) if y => ...` rather than that `4 | 5 | (6 if y) => ...`
+
+- the at `@` operator binding lets us create a variable that holds a value at the same time we’re testing that value for a pattern match.
+
+```rust
+enum Message {
+    Hello { id: i32 },
+}
+
+let msg = Message::Hello { id: 5 };
+
+match msg {
+    Message::Hello { id: id @ 3..=7 } => {
+        println!("Found an id in range: {id}")
+    }
+    Message::Hello { id: 10..=12 } => {
+        println!("Found an id in another range")
+    }
+    Message::Hello { id } => println!("Found some other id: {id}"),
+}
+```
 
 ## 8. Common Collections
+
+### Storing Lists of Values with Vectors
+
+### Storing UTF-8 Encoded Text with Strings
+
+### Storing Keys with Associated Values in Hash Maps
 
 ## 9. Error Handling
 
 ## 10. Generic types, traits, and Lifetimes
+
+## 7. Packages, Crates and Modules
 
 ## 11. Writing Automated Test
 
