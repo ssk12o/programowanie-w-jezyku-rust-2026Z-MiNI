@@ -335,7 +335,7 @@ match opt {
 }
 ```
 
-Idiomatically:
+- Idiomatically:
 
 ```rust
 let opt: Option<String> = 
@@ -349,6 +349,51 @@ match &opt {
 ```
 
 ### Concise Control Flow with if let and let...else
+
+- `if let` can be used to handle values of `match` of one type.
+
+- for example, instead of this:
+
+```rust
+let config_max = Some(3u8);
+match config_max {
+    Some(max) => println!("The maximum is configured to be {max}"),
+    _ => (),
+}
+```
+
+- we can write this:
+
+```rust
+let config_max = Some(3u8);
+if let Some(max) = config_max {
+    println!("The maximum is configured to be {max}");
+}
+```
+
+- staying on happy path aka `let...else`:
+
+```rust
+fn describe_state_quarter(coin: Coin) -> Option<String> {
+    let Coin::Quarter(state) = coin else {
+        return None;
+    };
+
+    if state.existed_in(1900) {
+        Some(format!("{state:?} is pretty old, for America!"))
+    } else {
+        Some(format!("{state:?} is relatively new."))
+    }
+}
+```
+
+## 19. Pattern matching
+
+### All the Places Patterns Can Be Used
+
+### Refutability: Whether a Pattern Might Fail to Match
+
+### Pattern Syntax
 
 ## 7. Packages, Crates and Modules
 
@@ -371,7 +416,5 @@ match &opt {
 ## 17. Fundamentals of Async
 
 ## 18. OOP
-
-## 19. Pattern matching
 
 ## 20. Advanced Features
