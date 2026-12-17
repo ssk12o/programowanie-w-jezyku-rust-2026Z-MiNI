@@ -720,7 +720,33 @@ match msg {
 
 ### Storing Lists of Values with Vectors
 
+- there are a few ways to access element of vector
+
+```rust
+    let v = vec![1, 2, 3, 4, 5];
+
+    let does_not_exist = &v[100]; // panics in debug, poroblem in prod
+    let does_not_exist = v.get(100); // none
+```
+
+- ```rust
+    let mut v = vec![100, 32, 57];
+    for i in &mut v {
+        *i += 50;
+    }
+  ```
+
+- when the vector gets dropped, all of its contents are also dropped
+
 ### Storing UTF-8 Encoded Text with Strings
+
+- String types are: `str`, borrowed: `&str` and stdlib `String`
+- `.to_string()` method converts literal to string
+- `String::from()` constructor also works
+- `push_str()`
+- `push()`
+- `format!()`
+- indexing dosent work with strings becaouse of UTF-8
 
 ### Storing Keys with Associated Values in Hash Maps
 
