@@ -748,7 +748,62 @@ match msg {
 - `format!()`
 - indexing dosent work with strings becaouse of UTF-8
 
+- iterating over `string`s:
+  - `.chars()`
+  - `.bytes()`
+
 ### Storing Keys with Associated Values in Hash Maps
+
+- `Hash Maps` in rust aka
+hash, map, object, hash table, dictionary, or associative array.
+- located in `use std::collections::HashMap;`
+- create using `HashMap::new()`
+- add value by `map.insert(key, val)`
+- receive by:
+
+```rust
+    let score = map.get(&key).copied().unwrap_or(0);
+```
+
+- we can iterate throughout all of map values:
+
+```rust
+  use std::collections::HashMap;
+
+let mut scores = HashMap::new();
+
+scores.insert(String::from("Blue"), 10);
+scores.insert(String::from("Yellow"), 50);
+
+for (key, value) in &scores {
+    println!("{key}: {value}");
+}
+```
+
+- without references of non-`copy` elements, hash maps take ownership:
+
+```rust
+let field_name = String::from("Favorite color");
+let field_value = String::from("Blue");
+
+let mut map = HashMap::new();
+map.insert(field_name, field_value); // both field_* are invalid
+```
+
+- `insert()` overwrites key-value if it already exists
+- `entry()` -> `Entry` enum
+- `or_insert()`  method on `Entry` is defined to return a mutable reference to the value for the corresponding Entry key if that key exists, and if not, it inserts the parameter as the new value for this key and returns a mutable reference to the new value.
+
+```rust
+    scores.entry(String::from("Blue")).or_insert(50);
+```
+
+- we can do it other way round
+
+```rust
+let count = map.entry(word).or_insert(0);
+*count += 1;
+```
 
 ## 9. Error Handling
 
