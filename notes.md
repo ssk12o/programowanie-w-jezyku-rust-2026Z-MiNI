@@ -14,6 +14,34 @@ Pliczek zawiera moje notateczki z rereada [rustbooka](https://rust-book.cs.brown
     - [Control flow](#control-flow)
   - [4. Understanding ownership](#4-understanding-ownership)
   - [5. Using Structs to Structure Related Data](#5-using-structs-to-structure-related-data)
+    - [Defining and Instantiating Structs](#defining-and-instantiating-structs)
+    - [An Example Program Using Structs](#an-example-program-using-structs)
+    - [Methods](#methods)
+  - [6. Enums](#6-enums)
+    - [Defining an Enum](#defining-an-enum)
+    - [The match Control Flow Construct](#the-match-control-flow-construct)
+    - [Concise Control Flow with if let and let...else](#concise-control-flow-with-if-let-and-letelse)
+  - [19. Pattern matching](#19-pattern-matching)
+    - [All the Places Patterns Can Be Used](#all-the-places-patterns-can-be-used)
+    - [Refutability: Whether a Pattern Might Fail to Match](#refutability-whether-a-pattern-might-fail-to-match)
+    - [Pattern Syntax](#pattern-syntax)
+  - [8. Common Collections](#8-common-collections)
+    - [Storing Lists of Values with Vectors](#storing-lists-of-values-with-vectors)
+    - [Storing UTF-8 Encoded Text with Strings](#storing-utf-8-encoded-text-with-strings)
+    - [Storing Keys with Associated Values in Hash Maps](#storing-keys-with-associated-values-in-hash-maps)
+  - [9. Error Handling](#9-error-handling)
+    - [Unrecoverable Errors with panic](#unrecoverable-errors-with-panic)
+    - [Recoverable Errors with Result](#recoverable-errors-with-result)
+  - [10. Generic types, traits, and Lifetimes](#10-generic-types-traits-and-lifetimes)
+  - [7. Packages, Crates and Modules](#7-packages-crates-and-modules)
+  - [11. Writing Automated Test](#11-writing-automated-test)
+  - [13. Functional Language Features](#13-functional-language-features)
+  - [14. More about Cargo and Crates.oi](#14-more-about-cargo-and-cratesoi)
+  - [15. Smart Pointers](#15-smart-pointers)
+  - [16. Fearless Concurrency](#16-fearless-concurrency)
+  - [17. Fundamentals of Async](#17-fundamentals-of-async)
+  - [18. OOP](#18-oop)
+  - [20. Advanced Features](#20-advanced-features)
 <!--toc:end-->
 
 ## 1. Getting started
@@ -806,6 +834,64 @@ let count = map.entry(word).or_insert(0);
 ```
 
 ## 9. Error Handling
+
+- `Result<T, E>` for recoverable errors, `panic!` for rest
+
+### Unrecoverable Errors with panic
+
+- to abort instead of unwinding (aka to offload cleaning shit to os)
+
+```toml
+[profile.release]
+panic = 'abort'
+```
+
+- `panic!("msg)`
+
+### Recoverable Errors with Result
+
+```rust
+enum Result<T, E> {
+    Ok(T),
+    Err(E),
+}
+```
+
+- `.unwrap()` returns inside of `Ok()` of `panic!()`s
+- `expect!("message)` also contains message
+- instead of manually propagating errors we can use `?` operator:
+
+```rust
+use std::fs::File;
+use std::io::{self, Read};
+
+fn read_username_from_file() -> Result<String, io::Error> {
+    let mut username_file = File::open("hello.txt")?;
+    let mut username = String::new();
+    username_file.read_to_string(&mut username)?;
+    Ok(username)
+}
+```
+
+- Error values that have the ? operator called on them go through the from function, defined in the From trait in the standard library, which is used to convert values from one type into another. When the ? operator calls the from function, the error type received is converted into the error type defined in the return type of the current function. This is useful when a function returns one error type to represent all the ways a function might fail, even if parts might fail for many different reasons.
+
+- we are only allowed to use the `?` operator in a function that returns `Result`, `Option`, or another type that implements `FromResidual`.
+
+- `?` allows `Result` -> `Result` and `Option` -> `Option` but not mix
+
+- main that allows all kinds of errors:
+
+```rust
+fn main() -> Result<(), Box<dyn Error>> {
+    let greeting_file = File::open("hello.txt")?;
+
+    Ok(())
+}
+```
+
+### To panic! or Not to panic
+
+- common sense and se
 
 ## 10. Generic types, traits, and Lifetimes
 
