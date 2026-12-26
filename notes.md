@@ -891,9 +891,84 @@ fn main() -> Result<(), Box<dyn Error>> {
 
 ### To panic! or Not to panic
 
-- common sense and se
+- common sense (be honest)
 
 ## 10. Generic types, traits, and Lifetimes
+
+### Generic Data Types
+
+- to **generalize** function
+
+```rust
+fn largest<T>(list: &[T]) -> &T {
+```
+
+- same with `struct`s:
+
+```rust
+struct Point<T> {
+    x: T,
+    y: T,
+}
+```
+
+- and for methods:
+
+```rust
+impl<T> Point<T> {
+    fn x(&self) -> &T {
+        &self.x
+    }
+}
+```
+
+- but we can also implement it just for concrete type:
+
+```rust
+impl Point<f32> {
+    fn distance_from_origin(&self) -> f32 {
+        (self.x.powi(2) + self.y.powi(2)).sqrt()
+    }
+}
+```
+
+- and that means that we can mixup:
+
+```rust
+impl<X1, Y1> Point<X1, Y1> {
+    fn mixup<X2, Y2>(self, other: Point<X2, Y2>) -> Point<X1, Y2> {
+        Point { ... }
+    }
+}
+```
+
+- but rust is meh here as we cannot specialize, eg implement for all the types
+`T` and for concrete specialization of subtype `T`-like
+
+### Defining Shared Behavior with Traits
+
+- `trait` is ~interface
+- def `trait` as:
+
+```rust
+pub trait Summary {
+    fn summarize(&self) -> String;
+}
+```
+
+- implement `trait` as:
+
+```rust
+impl Summary for NewsArticle {
+    fn summarize(&self) -> String {
+        format!("{}, by {} ({})", self.headline, self.author, self.location)
+    }
+}
+```
+
+- Other crates that depend on the aggregator crate can also bring the Summary trait into scope to implement Summary on their own types. One restriction to note is that we can implement a trait on a type only if either the trait or the type, or both, are local to our crate. For example, we can implement standard library traits like Display on a custom type like SocialPost as part of our aggregator crate functionality because the type SocialPost is local to our aggregator crate. We can also implement Summary on Vec<T> in our aggregator crate because the trait Summary is local to our aggregator crate.
+
+But we can’t implement external traits on external types. For example, we can’t implement the Display trait on Vec<T> within our aggregator crate, because Display and Vec<T> are both defined in the standard library and aren’t local to our aggregator crate. This restriction is part of a property called coherence, and more specifically the orphan rule, so named because the parent type is not present. This rule ensures that other people’s code can’t break your code and vice versa. Without the rule, two crates could implement the same trait for the same type, and Rust wouldn’t know which implementation to use.
 
 ## 7. Packages, Crates and Modules
 
