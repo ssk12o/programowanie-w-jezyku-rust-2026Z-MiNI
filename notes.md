@@ -1257,6 +1257,32 @@ use std::{cmp::Ordering, io};
 use std::collections::*;
 ```
 
+### Separating modules into different files
+
+Filename: `src/lib.rs`
+
+```rust
+mod front_of_house;
+
+pub use crate::front_of_house::hosting;
+
+pub fn eat_at_restaurant() {
+    hosting::add_to_waitlist();
+}
+```
+
+Filename: `src/front_of_house.rs`
+
+```rust
+pub mod hosting;
+```
+
+Filename: `src/front_of_house/hosting.rs`
+
+```rust
+pub fn add_to_waitlist() {}
+```
+
 ## 11. Writing Automated Test
 
 ## 13. Functional Language Features
