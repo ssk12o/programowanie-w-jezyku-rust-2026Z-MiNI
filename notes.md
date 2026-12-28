@@ -1159,6 +1159,104 @@ where
 
 ## 7. Packages, Crates and Modules
 
+- A package can contain multiple binary crates and optionally one library crate.
+
+- structure:
+  - Packages: A Cargo feature that lets you build, test, and share crates
+  - Crates: A tree of modules that produces a library or executable
+  - Modules and use: Let you control the organization, scope, and privacy of paths
+  - Paths: A way of naming an item, such as a struct, function, or module
+
+### Packages and crates
+
+- A crate is the smallest amount of code that the Rust compiler considers at a time.
+
+- A package is a bundle of one or more crates that provides a set of functionality. A package contains a Cargo.toml file that describes how to build those crates.
+
+### Control scope and privacy with modules
+
+- Just read stuff [here.](https://rust-book.cs.brown.edu/ch07-02-defining-modules-to-control-scope-and-privacy.html#modules-cheat-sheet)
+
+### Paths for Referring to an Item in the Module Tree
+
+- A path can take two forms:
+  - An absolute path is the full path starting from a crate root; for code from an external crate, the absolute path begins with the crate name, and for code from the current crate, it starts with the literal crate.
+  - A relative path starts from the current module and uses self, super, or an identifier in the current module.
+
+- `pub` to make stuff public
+
+- Items in a parent module can’t use the private items inside child modules, but items in child modules can use the items in their ancestor modules.
+
+```rust
+mod front_of_house {
+    pub mod hosting {
+        pub fn add_to_waitlist() {}
+    }
+}
+pub fn eat_at_restaurant() {
+    // Absolute path
+    crate::front_of_house::hosting::add_to_waitlist();
+
+    // Relative path
+    front_of_house::hosting::add_to_waitlist();
+}
+```
+
+- [important reading considering designing rust api](https://rust-lang.github.io/api-guidelines/)
+- `super` is like `../`
+- `crate` is like `/`
+- `use` is like `ln -s * *`
+
+- `pub enum` oznacza że wszystkie warianty są publiczne
+- `pub struct` oznacza, że struktura jest publiczna -- ale jej pola już nie. Je trzeba osobno dodać.
+
+- `use` to import to shorthand names:
+
+```rust
+mod front_of_house {
+    pub mod hosting {
+        pub fn add_to_waitlist() {}
+    }
+}
+
+use crate::front_of_house::hosting;
+
+pub fn eat_at_restaurant() {
+    hosting::add_to_waitlist();
+}
+```
+
+- For functions export to its module, for structs and enum till them
+
+- re-exporting -- bringing an item into scope but also making that item available for others to bring into their scope.
+
+```rust
+mod front_of_house {
+    pub mod hosting {
+        pub fn add_to_waitlist() {}
+    }
+}
+pub use crate::front_of_house::hosting;
+pub fn eat_at_restaurant() {
+    hosting::add_to_waitlist();
+}
+```
+
+- decluttering:
+
+```rust
+use std::cmp::Ordering;
+use std::io;
+// ->
+use std::{cmp::Ordering, io};
+```
+
+- glob operator
+
+```rust
+use std::collections::*;
+```
+
 ## 11. Writing Automated Test
 
 ## 13. Functional Language Features
