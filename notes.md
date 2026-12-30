@@ -1287,6 +1287,93 @@ pub fn add_to_waitlist() {}
 
 ## 13. Functional Language Features
 
+### Closures
+
+- syntax:
+
+```rust
+fn  add_one_v1   (x: u32) -> u32 { x + 1 }
+let add_one_v2 = |x: u32| -> u32 { x + 1 };
+let add_one_v3 = |x|             { x + 1 };
+let add_one_v4 = |x|               x + 1  ;
+```
+
+- `let f = |_| (); // sometimes called the "toilet closure"`
+
+- Closures can capture values from their environment in three ways: borrowing immutably, borrowing mutably, and taking ownership.
+
+- closures are also subjects to borrow checker
+
+```rust
+fn main() {
+    let mut list = vec![1, 2, 3];
+    println!("Before defining closure: {list:?}");
+
+    let mut borrows_mutably = || list.push(7);
+
+    // not possible. Borrow checker screams here!
+    // println!("After calling closure: {list:?}");
+    borrows_mutably();
+    println!("After calling closure: {list:?}");
+}
+```
+
+- `move` keyword to force taking ownership
+
+```rust
+    let list = vec![1, 2, 3];
+    thread::spawn(move || println!("From thread: {list:?}")).join().unwrap();
+```
+
+- A closure body can do any of the following:
+  - move a captured value out of the closure
+  - mutate the captured value
+  - neither move nor mutate the value
+  - capture nothing from the environment to begin with.
+
+- closures can implement this traits:
+  - `FnOnce` applies to closures that can be called once. All closures implement at least this trait because all closures can be called. A closure that moves captured values out of its body will only implement FnOnce and none of the other Fn traits because it can only be called once.
+
+  ```rust
+  impl<T> Option<T> {
+    pub fn unwrap_or_else<F>(self, f: F) -> T
+    where
+        F: FnOnce() -> T
+    {
+        match self {
+            Some(x) => x,
+            None => f(),
+        }
+    }
+
+}
+    ```
+
+- `FnMut` applies to closures that don’t move captured values out of their body but might mutate the captured values. These closures can be called more than once.
+
+    ```rust
+    struct Rectangle { width: u32,
+        height: u32,
+    }
+
+    fn main() {
+        let mut list = [
+            Rectangle { width: 10, height: 1 },
+            Rectangle { width: 3, height: 5 },
+            Rectangle { width: 7, height: 12 },
+        ];
+
+        list.sort_by_key(|r| r.width);
+        println!("{list:#?}");
+    }
+    ```
+
+- `Fn` applies to closures that don’t move captured values out of their body and don’t mutate captured values, as well as closures that capture nothing from their environment. These closures can be called more than once without mutating their environment, which is important in cases such as calling a closure multiple times concurrently.
+
+### Processing a series of items with iterators
+
+- In Rust, iterators are lazy --  no effect until you call methods that consume the iterator to use it up
+
 ## 14. More about Cargo and Crates.oi
 
 ## 15. Smart Pointers
