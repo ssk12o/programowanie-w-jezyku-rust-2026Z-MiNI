@@ -1374,6 +1374,58 @@ fn main() {
 
 - In Rust, iterators are lazy --  no effect until you call methods that consume the iterator to use it up
 
+- tierator must implement:
+
+```rust
+pub trait Iterator {
+    type Item;
+
+    fn next(&mut self) -> Option<Self::Item>;
+
+    // methods with default implementations elided
+}
+```
+
+- type `Item` and `Self::Item` which are defining an associated type with this trait. It says implementing the Iterator trait requires that you also define an Item type, and this Item type is used in the return type of the next method. In other words, the Item type will be the type returned from the iterator.
+
+- iterators must be `mut` to be used.
+
+- iterators `.iter()` out of the box return immutable references to valuse.
+
+- `.into_iter` to take responsibility of vals
+
+- `.iter_mut()` to get mutable references
+
+- Methods that call next are called consuming adapters
+
+- Iterator adapters produce different iterators by changing some aspect of the original iterator.
+
+- calling the iterator adapter method map, which takes a closure to call on each item as the items are iterated through. The map method returns a new iterator that produces the modified items
+
+```rust
+    let v1: Vec<i32> = vec![1, 2, 3];
+
+    v1.iter().map(|x| x + 1);
+```
+
+- `collect` method consumes the iterator and collects the resultant values into a collection data type.
+
+```rust
+    let v1: Vec<i32> = vec![1, 2, 3];
+
+    let v2: Vec<_> = v1.iter().map(|x| x + 1).collect();
+
+    assert_eq!(v2, vec![2, 3, 4]);
+```
+
+- filtering with closure
+
+```rust
+fn shoes_in_size(shoes: Vec<Shoe>, shoe_size: u32) -> Vec<Shoe> {
+    shoes.into_iter().filter(|s| s.size == shoe_size).collect()
+}
+```
+
 ## 14. More about Cargo and Crates.oi
 
 ## 15. Smart Pointers
