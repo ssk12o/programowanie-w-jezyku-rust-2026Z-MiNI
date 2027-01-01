@@ -42,6 +42,27 @@ impl MiniGrepConfig {
             ignore_case,
         })
     }
+    fn build_v2(mut args: impl Iterator<Item = String>) -> Result<MiniGrepConfig, &'static str> {
+        args.next();
+
+        let query = match args.next() {
+            Some(arg) => arg,
+            None => return Err("Didnt get query string"),
+        };
+
+        let file_path = match args.next() {
+            Some(arg) => arg,
+            None => return Err("Didnt get file path"),
+        };
+
+        let ignore_case = env::var("IGNORE_CASE").is_ok();
+
+        Ok(MiniGrepConfig {
+            query,
+            file_path,
+            ignore_case,
+        })
+    }
 }
 
 fn run_mini_grep(config: MiniGrepConfig) -> Result<(), Box<dyn Error>> {
@@ -66,11 +87,15 @@ use minigrep::search;
 use minigrep::search_case_insensitive;
 
 fn main() {
-    let args: Vec<String> = env::args().collect();
+    // let args: Vec<String> = env::args().collect();
+    // let config = MiniGrepConfig::build(&args).unwrap_or_else(|err| {
+    //     eprintln!("Problems parsing arguments: {err}");
+    //     process::exit(1);
+    // });
 
-    let config = MiniGrepConfig::build(&args).unwrap_or_else(|err| {
-        eprintln!("Problems parsing arguments: {err}");
-        process::exit(1);
+    let config = MiniGrepConfig::build_v2(env::args()).unwrap_or_else(|e| {
+        eprintln!("Problem parsing arguments {}", e);
+        process::exit(1)
     });
 
     println!("Searching for {} in {}", config.query, config.file_path);
